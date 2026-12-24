@@ -1,6 +1,6 @@
 import { glob, escapePath } from 'tinyglobby';
 import { readFile, stat } from 'node:fs/promises';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 import type { CodeGuardConfig, ScanResult, Finding, SuspiciousNode, SkippedFile, OutputFormat, Severity } from '../types/index.js';
 import { SEVERITY_RANK } from '../types/index.js';
 import { parse, detectLanguage, getSupportedExtensions } from '../parser/index.js';
@@ -224,6 +224,7 @@ async function discoverFiles(
   rootDir: string,
 ): Promise<string[]> {
   let patterns: string[];
+  const directories: string[] = [];
   if (paths.length > 0) {
     const expanded: string[][] = await Promise.all(
       paths.map(async p => {
@@ -235,6 +236,7 @@ async function discoverFiles(
           // Path doesn't exist yet — treat as glob pattern
           return [normalizedPath];
         }
+        directories.push(resolve(rootDir, p));
         return config.scan.include.map(inc => `${normalizedPath}/${inc}`);
       }),
     );
@@ -245,7 +247,7 @@ async function discoverFiles(
 
   const supportedExts = getSupportedExtensions();
 
-  const files = await glob(patterns, {
+  const globOptions = {
     cwd: rootDir,
     ignore: config.scan.exclude,
     absolute: true,
@@ -253,7 +255,23 @@ async function discoverFiles(
     // Match fast-glob: directory arguments are expanded explicitly above.
     expandDirectories: false,
     dot: false,
-  });
+  };
+  const files = new Set(await glob(patterns, globOptions));
 
-  return files.filter(f => supportedExts.some(ext => f.endsWith(ext)));
+  // Include globs may be written relative to the root (`src/**`) rather than
+  // to the directory argument, so honor both readings.
+  if (directories.length > 0) {
+    // Same test tinyglobby uses: `!(...)` is an extglob, not a negation.
+    const negations = patterns.filter(p => p.startsWith('!') && p[1] !== '(');
+    for (const file of await glob([...config.scan.include, ...negations], globOptions)) {
+      if (directories.some(dir => isInside(dir, file))) files.add(file);
+    }
+  }
+
+  return [...files].filter(f => supportedExts.some(ext => f.endsWith(ext)));
+}
+
+function isInside(directory: string, file: string): boolean {
+  const path = relative(directory, file);
+  return path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path);
 }

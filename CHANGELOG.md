@@ -4,7 +4,14 @@ All notable changes to AI-CodeGuard are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- **Directory scans with root-relative `scan.include` patterns found no files** — include globs were only applied beneath the directory argument, so with `src/**` configured, `scan ./src` searched `./src/src/**` and reported zero findings. Directory arguments now honor include patterns relative to either the directory or the scan root.
+- **Windows-style absolute `rules.custom` paths** are no longer re-rooted under the config directory on POSIX hosts.
+
 ### Changed
+
+- **Dependency and CI maintenance**: patch Vite (6.4.6), Hono (4.13.28), `@hono/node-server` (2.1.13), typescript-eslint and transitive `cross-spawn`/`minimatch`/`semver` advisories; move GitHub Actions to Node 24 releases.
 
 - **Zod collection-validation security (2026-10-26)**: move Zod 3.25.76 to the first patched 4.6.6 and OpenAI SDK 4.104.0 to 6.0.0, the first release with a Zod 4 peer range. Zod 3 and SDK 4/5 have no compatible published fix. Preserve nested defaults with `prefault`, bound configuration/custom-rule arrays to 1,024 entries before element validation, and retain the existing chat provider contract. These changes apply to newly built packages; published preview attachments remain unchanged and affected. Actual checks and rollback: `docs/dev/M8-VALIDATION.md`.
 
