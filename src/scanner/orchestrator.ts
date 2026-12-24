@@ -261,7 +261,9 @@ async function discoverFiles(
   // Include globs may be written relative to the root (`src/**`) rather than
   // to the directory argument, so honor both readings.
   if (directories.length > 0) {
-    for (const file of await glob(config.scan.include, globOptions)) {
+    // Same test tinyglobby uses: `!(...)` is an extglob, not a negation.
+    const negations = patterns.filter(p => p.startsWith('!') && p[1] !== '(');
+    for (const file of await glob([...config.scan.include, ...negations], globOptions)) {
       if (directories.some(dir => isInside(dir, file))) files.add(file);
     }
   }

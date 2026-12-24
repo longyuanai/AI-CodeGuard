@@ -50,6 +50,9 @@ describe('file discovery glob compatibility', () => {
   it('still applies include patterns relative to the directory argument', async () => {
     expect(await discover(['src'], ['nested/*.ts'])).toBe(1);
   });
+  it('keeps negated path arguments excluded from root-relative include matches', async () => {
+    expect(await discover(['src', '!src/nested/**'], ['src/**/*.ts'])).toBe(4);
+  });
   it('handles deeply nested braces without exhausting the stack', async () => {
     expect(await discover(['{'.repeat(2000) + 'absent' + '}'.repeat(2000)])).toBe(0);
   }, 3000);
