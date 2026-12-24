@@ -41,6 +41,15 @@ describe('file discovery glob compatibility', () => {
   it('uses configured include patterns when no paths are given', async () => {
     expect(await discover([], ['other/**/*.py'])).toBe(1);
   });
+  it.each(['src', './src', 'src/'])('applies root-relative include patterns to the directory %s', async dir => {
+    expect(await discover([dir], ['src/**/*.ts', 'other/**/*.py'])).toBe(5);
+  });
+  it('applies root-relative include patterns to a nested directory only', async () => {
+    expect(await discover(['src/nested'], ['src/**/*.ts'])).toBe(1);
+  });
+  it('still applies include patterns relative to the directory argument', async () => {
+    expect(await discover(['src'], ['nested/*.ts'])).toBe(1);
+  });
   it('handles deeply nested braces without exhausting the stack', async () => {
     expect(await discover(['{'.repeat(2000) + 'absent' + '}'.repeat(2000)])).toBe(0);
   }, 3000);

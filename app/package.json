@@ -14,12 +14,12 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@hono/node-server": "1.19.17",
+    "@hono/node-server": "2.1.13",
     "@octokit/app": "15.1.6",
     "@octokit/core": "6.1.6",
     "@octokit/webhooks": "13.9.1",
     "ai-codeguard": "file:..",
-    "hono": "4.13.13",
+    "hono": "4.13.28",
     "yaml": "2.8.3"
   }
 }

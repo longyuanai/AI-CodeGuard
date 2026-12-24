@@ -1,4 +1,4 @@
-import { dirname, isAbsolute, resolve } from 'node:path';
+import { dirname, resolve, win32 } from 'node:path';
 import { cosmiconfig } from 'cosmiconfig';
 import { ConfigSchema } from './schema.js';
 import type { CodeGuardConfig } from '../types/index.js';
@@ -52,7 +52,7 @@ export function resolveConfig(
   // Validate and apply defaults via Zod
   const parsed = ConfigSchema.parse(rawConfig) as CodeGuardConfig;
 
-  if (baseDir && parsed.rules.custom && !isAbsolute(parsed.rules.custom)) {
+  if (baseDir && parsed.rules.custom && !win32.isAbsolute(parsed.rules.custom)) {
     parsed.rules.custom = resolve(baseDir, parsed.rules.custom);
   }
 
